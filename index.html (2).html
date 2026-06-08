@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Festas · Pé de Brinkar</title>
+
+<!-- PWA -->
+<meta name="application-name" content="Festas PdB">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Festas">
+<meta name="theme-color" content="#662818">
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --creme: #faf4ee;
+  --creme2: #f5ede0;
+  --pessego: #d4856a;
+  --cacau: #662818;
+  --caramelo: #c4a882;
+  --rosa: #b5897a;
+  --suave: #8a6050;
+  --borda: rgba(102,40,24,0.1);
+  --verde: #2d7a4f;
+  --verde-bg: #e8f5ee;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--creme);
+  color: var(--cacau);
+  min-height: 100vh;
+}
+
+/* TOPO */
+.topo {
+  background: var(--cacau);
+  padding: calc(env(safe-area-inset-top, 0px) + 20px) 20px 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.topo-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.2rem;
+  color: var(--creme);
+}
+.logo em { color: var(--caramelo); font-style: italic; }
+
+.btn-nova {
+  background: var(--pessego);
+  color: white;
+  border: none;
+  border-radius: 50px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* RESUMO */
+.resumo-bar {
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 12px;
+}
+.resumo-bar::-webkit-scrollbar { display: none; }
+
+.resumo-item {
+  flex-shrink: 0;
+  text-align: center;
+  padding: 0 16px;
+  border-right: 0.5px solid rgba(255,255,255,0.1);
+}
+.resumo-item:last-child { border-right: none; }
+.resumo-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.4rem;
+  color: var(--caramelo);
+  line-height: 1;
+  margin-bottom: 2px;
+}
+.resumo-label {
+  font-size: 10px;
+  color: rgba(255,255,255,0.4);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* CONTEÚDO */
+.conteudo { padding: 20px; max-width: 680px; margin: 0 auto; }
+
+/* FILTROS */
+.filtros {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.filtros::-webkit-scrollbar { display: none; }
+
+.filtro-btn {
+  flex-shrink: 0;
+  border: 1.5px solid var(--borda);
+  border-radius: 50px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  background: white;
+  color: var(--cacau);
+  transition: all 0.18s;
+}
+.filtro-btn.ativo {
+  background: var(--cacau);
+  border-color: var(--cacau);
+  color: white;
+}
+
+/* CARD FESTA */
+.festa-card {
+  background: white;
+  border: 1.5px solid var(--borda);
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 12px;
+  transition: box-shadow 0.2s;
+}
+
+.festa-card:hover { box-shadow: 0 4px 20px rgba(102,40,24,0.08); }
+
+.festa-header {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 16px;
+  cursor: pointer;
+}
+
+.festa-data-badge {
+  background: var(--cacau);
+  color: var(--caramelo);
+  border-radius: 12px;
+  padding: 8px 10px;
+  text-align: center;
+  min-width: 48px;
+  flex-shrink: 0;
+}
+.festa-data-dia {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+  display: block;
+}
+.festa-data-mes {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  display: block;
+  margin-top: 2px;
+  color: rgba(196,168,130,0.7);
+}
+
+.festa-info { flex: 1; min-width: 0; }
+
+.festa-nome {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--cacau);
+  margin-bottom: 3px;
+}
+
+.festa-detalhe {
+  font-size: 12px;
+  color: var(--suave);
+  line-height: 1.5;
+  margin-bottom: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ETAPAS */
+.etapas {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.etapa {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 50px;
+  cursor: pointer;
+  border: 1.5px solid;
+  transition: all 0.18s;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.etapa.pendente {
+  background: white;
+  border-color: var(--borda);
+  color: var(--suave);
+}
+
+.etapa.feito {
+  background: var(--verde-bg);
+  border-color: rgba(45,122,79,0.3);
+  color: var(--verde);
+}
+
+.etapa-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.5;
+  flex-shrink: 0;
+}
+
+.etapa.feito .etapa-dot { opacity: 1; }
+
+/* VALOR */
+.festa-valor {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem;
+  color: var(--pessego);
+  font-weight: 700;
+  flex-shrink: 0;
+  align-self: flex-start;
+  margin-top: 2px;
+}
+.festa-valor.gratuita {
+  color: var(--caramelo);
+  font-size: 0.9rem;
+}
+
+/* EXPANDER DETALHES */
+.festa-detalhes-wrap {
+  display: none;
+  border-top: 0.5px solid var(--borda);
+  padding: 14px 16px;
+  background: var(--creme);
+}
+.festa-detalhes-wrap.aberto { display: block; }
+
+.detalhes-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.detalhe-item { }
+.detalhe-label {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rosa);
+  margin-bottom: 2px;
+}
+.detalhe-val {
+  font-size: 13px;
+  color: var(--cacau);
+  line-height: 1.4;
+}
+
+.brinquedos-lista {
+  background: white;
+  border: 0.5px solid var(--borda);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 12px;
+  color: var(--suave);
+  line-height: 1.8;
+  margin-bottom: 12px;
+}
+
+.festa-acoes {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-editar {
+  flex: 1;
+  background: white;
+  border: 1.5px solid var(--borda);
+  border-radius: 10px;
+  padding: 9px;
+  font-size: 12px;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  color: var(--cacau);
+  transition: all 0.18s;
+}
+.btn-editar:hover { background: var(--creme2); }
+
+.btn-excluir {
+  background: white;
+  border: 1.5px solid rgba(212,133,106,0.3);
+  border-radius: 10px;
+  padding: 9px 14px;
+  font-size: 12px;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  color: var(--pessego);
+  transition: all 0.18s;
+}
+.btn-excluir:hover { background: #fdf0eb; }
+
+/* VAZIO */
+.vazio {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--suave);
+}
+.vazio-emoji { font-size: 2.5rem; margin-bottom: 10px; }
+.vazio-txt { font-size: 14px; line-height: 1.6; }
+
+/* MODAL */
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 200;
+  align-items: flex-end;
+  justify-content: center;
+}
+.overlay.visivel { display: flex; }
+
+.modal {
+  background: var(--creme);
+  border-radius: 24px 24px 0 0;
+  padding: 20px 20px 40px;
+  width: 100%;
+  max-width: 680px;
+  max-height: 92vh;
+  overflow-y: auto;
+  animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.modal-handle {
+  width: 40px;
+  height: 4px;
+  background: var(--borda);
+  border-radius: 2px;
+  margin: 0 auto 16px;
+}
+
+.modal-titulo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.4rem;
+  color: var(--pessego);
+  margin-bottom: 20px;
+}
+
+.campo-grupo { margin-bottom: 16px; }
+
+.campo-label {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rosa);
+  display: block;
+  margin-bottom: 6px;
+}
+
+.campo-input, .campo-select, .campo-textarea {
+  width: 100%;
+  background: white;
+  border: 1.5px solid var(--borda);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: var(--cacau);
+  outline: none;
+  transition: border-color 0.18s;
+  appearance: none;
+}
+.campo-input:focus, .campo-select:focus, .campo-textarea:focus {
+  border-color: var(--pessego);
+}
+.campo-input::placeholder, .campo-textarea::placeholder { color: var(--caramelo); opacity: 0.6; }
+.campo-textarea { resize: none; }
+
+.campos-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.btn-salvar {
+  width: 100%;
+  background: var(--pessego);
+  color: white;
+  border: none;
+  border-radius: 14px;
+  padding: 14px;
+  font-size: 15px;
+  font-weight: 500;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+.btn-cancelar {
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 12px;
+  font-size: 13px;
+  color: var(--suave);
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  margin-top: 4px;
+}
+
+/* PACOTE TAG */
+.pacote-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 500;
+  padding: 2px 9px;
+  border-radius: 50px;
+  margin-bottom: 5px;
+}
+.tag-essencial { background: #f0f5f0; color: #2d7a4f; }
+.tag-completa { background: #fdf5f0; color: var(--pessego); }
+.tag-sonhos { background: var(--cacau); color: var(--caramelo); }
+.tag-gratuita { background: #f5f0f8; color: #7a4f8a; }
+
+
+.tag-orabolinhas {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 50px;
+  background: #fff0f8;
+  color: #c2407a;
+  border: 1px solid rgba(194,64,122,0.2);
+  margin-left: 4px;
+}
+
+.monitoras-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 4px;
+}
+
+.monitora-badge {
+  background: var(--creme2);
+  border: 0.5px solid var(--borda);
+  border-radius: 50px;
+  padding: 3px 10px;
+  font-size: 11px;
+  color: var(--suave);
+}
+
+/* RODAPÉ */
+.rodape {
+  text-align: center;
+  padding: 12px 20px 32px;
+  font-size: 11px;
+  color: var(--caramelo);
+  opacity: 0.5;
+}
+</style>
+</head>
+<body>
+
+<div class="topo">
+  <div class="topo-inner">
+    <div class="logo">Festas · <em>Pé de Brinkar</em></div>
+    <button class="btn-nova" onclick="abrirModal()">+ Nova festa</button>
+  </div>
+  <div class="resumo-bar">
+    <div class="resumo-item">
+      <div class="resumo-num" id="res-total">0</div>
+      <div class="resumo-label">Total</div>
+    </div>
+    <div class="resumo-item">
+      <div class="resumo-num" id="res-proximas">0</div>
+      <div class="resumo-label">Próximas</div>
+    </div>
+    <div class="resumo-item">
+      <div class="resumo-num" id="res-faturamento">R$0</div>
+      <div class="resumo-label">Faturamento</div>
+    </div>
+    <div class="resumo-item">
+      <div class="resumo-num" id="res-receber">R$0</div>
+      <div class="resumo-label">A receber</div>
+    </div>
+  </div>
+</div>
+
+<div class="conteudo">
+
+  <div class="filtros">
+    <button class="filtro-btn ativo" onclick="filtrar('todas', this)">Todas</button>
+    <button class="filtro-btn" onclick="filtrar('proximas', this)">Próximas</button>
+    <button class="filtro-btn" onclick="filtrar('realizadas', this)">Realizadas</button>
+    <button class="filtro-btn" onclick="filtrar('pendente-pagamento', this)">Pgto pendente</button>
+  </div>
+
+  <div id="lista-festas"></div>
+
+</div>
+
+<div class="rodape">Pé de Brinkar · @pedebrinkar · (31) 97129-1204</div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay" onclick="fecharSeClicouFora(event)">
+  <div class="modal" id="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-titulo" id="modal-titulo">Nova festa</div>
+
+    <div class="campo-grupo">
+      <label class="campo-label">Nome da cliente</label>
+      <input class="campo-input" id="f-nome" type="text" placeholder="Ex: Júlia">
+    </div>
+
+    <div class="campos-2">
+      <div class="campo-grupo">
+        <label class="campo-label">Data do evento</label>
+        <input class="campo-input" id="f-data" type="date">
+      </div>
+      <div class="campo-grupo">
+        <label class="campo-label">Horário</label>
+        <input class="campo-input" id="f-horario" type="text" placeholder="15h às 19h">
+      </div>
+    </div>
+
+    <div class="campo-grupo">
+      <label class="campo-label">Local</label>
+      <input class="campo-input" id="f-local" type="text" placeholder="Nome do espaço — endereço">
+    </div>
+
+    <div class="campos-2">
+      <div class="campo-grupo">
+        <label class="campo-label">Pacote</label>
+        <select class="campo-select" id="f-pacote">
+          <option value="">Selecione</option>
+          <option value="Diversão Essencial">Diversão Essencial</option>
+          <option value="Alegria Completa">Alegria Completa</option>
+          <option value="Festa dos Sonhos">Festa dos Sonhos</option>
+          <option value="Gratuita / Divulgação">Gratuita / Divulgação</option>
+        </select>
+      </div>
+      <div class="campo-grupo">
+        <label class="campo-label">Nº de crianças</label>
+        <input class="campo-input" id="f-criancas" type="number" placeholder="Ex: 15">
+      </div>
+    </div>
+
+    <div class="campos-2">
+      <div class="campo-grupo">
+        <label class="campo-label">Valor total (R$)</label>
+        <input class="campo-input" id="f-valor" type="text" placeholder="0,00">
+      </div>
+      <div class="campo-grupo">
+        <label class="campo-label">Pagamento</label>
+        <input class="campo-input" id="f-pagamento" type="text" placeholder="Ex: 50%+50%, cartão 3x">
+      </div>
+    </div>
+
+    <div class="campo-grupo">
+      <label class="campo-label">Brinquedos (opcional)</label>
+      <textarea class="campo-textarea" id="f-brinquedos" rows="3" placeholder="Ex: Cabana, Mercadinho, Kit Sushi, Percussão..."></textarea>
+    </div>
+
+    <div class="campo-grupo">
+      <label class="campo-label">Monitoras</label>
+      <input class="campo-input" id="f-monitoras" type="text" placeholder="Ex: Ana, Carol">
+    </div>
+
+    <div class="campo-grupo">
+      <label class="campo-label">Parceria</label>
+      <select class="campo-select" id="f-parceria">
+        <option value="">Nenhuma</option>
+        <option value="Orabolinhas">Orabolinhas (10% desconto)</option>
+      </select>
+    </div>
+
+    <div class="campo-grupo">
+      <label class="campo-label">Observações (opcional)</label>
+      <textarea class="campo-textarea" id="f-obs" rows="2" placeholder="Ex: 2 monitoras extras, aniversário duplo..."></textarea>
+    </div>
+
+    <input type="hidden" id="f-id">
+
+    <button class="btn-salvar" onclick="salvarFesta()">💛 Salvar festa</button>
+    <button class="btn-cancelar" onclick="fecharModal()">Cancelar</button>
+  </div>
+</div>
+
+<script>
+// ── DADOS ──
+const FESTAS_INICIAIS = [
+  {
+    id: 'f1',
+    nome: 'Maira Munayer',
+    data: '2026-03-07',
+    horario: '15h às 19h',
+    local: 'Salão de Festas — Rua Prof. Arduino Bolívar, 91, Santo Antônio, BH',
+    pacote: 'Festa dos Sonhos',
+    criancas: '',
+    valor: 1937,
+    pagamento: '50% + 50%',
+    brinquedos: '',
+    obs: 'Festa dos Sonhos + 2 monitoras extras (R$340)',
+    parceria: '',
+    monitoras: '',
+    etapas: { sinal: true, contrato: true, total: true, realizada: true }
+  },
+  {
+    id: 'f2',
+    nome: 'Murilo (divulgação)',
+    data: '2026-04-03',
+    horario: '',
+    local: 'Itabirito',
+    pacote: 'Gratuita / Divulgação',
+    criancas: '',
+    valor: 0,
+    pagamento: 'Gratuita',
+    brinquedos: '',
+    obs: 'Festa de divulgação — Semana Santa. Pacote Alegria Completa.',
+    parceria: '',
+    monitoras: '',
+    etapas: { sinal: false, contrato: false, total: false, realizada: true }
+  },
+  {
+    id: 'f3',
+    nome: 'Alícia (nossa filha)',
+    data: '2026-05-09',
+    horario: '',
+    local: 'BH',
+    pacote: 'Gratuita / Divulgação',
+    criancas: '',
+    valor: 0,
+    pagamento: 'Sem custo',
+    brinquedos: '',
+    obs: 'Festa da Alícia, 3 anos. Festa maior, sem custo.',
+    parceria: '',
+    monitoras: '',
+    etapas: { sinal: false, contrato: false, total: false, realizada: true }
+  },
+  {
+    id: 'f4',
+    nome: 'Clara Amorim',
+    data: '2026-06-06',
+    horario: '14h às 19h',
+    local: 'Lá no Lote — Av. Clóvis Salgado, 1.485, Bandeirantes, BH',
+    pacote: 'Diversão Essencial',
+    criancas: '9',
+    valor: 1101.30,
+    pagamento: 'Cartão de crédito (à vista ou parcelado)',
+    brinquedos: 'Torre de carros, Mané da escada, Bate bolinhas, Bolo de chocolate, Motoneta, Labirinto magnético, Mini totó, Percussão, Mini playground, Oficina',
+    obs: '',
+    parceria: 'Orabolinhas',
+    monitoras: '',
+    etapas: { sinal: false, contrato: true, total: false, realizada: false }
+  },
+  {
+    id: 'f5',
+    nome: 'Júlia',
+    data: '2026-06-13',
+    horario: '11h30 (6 horas)',
+    local: 'Casarão Nova Lima — Rua Ontário, 957, Jardim Canadá, Nova Lima',
+    pacote: 'Festa dos Sonhos',
+    criancas: '30',
+    valor: 2217,
+    pagamento: '3x cartão',
+    brinquedos: '',
+    obs: 'Frete Nova Lima incluso. 2 monitoras.',
+    parceria: '',
+    monitoras: '',
+    etapas: { sinal: false, contrato: false, total: false, realizada: false }
+  },
+  {
+    id: 'f6',
+    nome: 'Bruna Silveira',
+    data: '2026-06-27',
+    horario: '15h às 19h',
+    local: 'Quintal pra Festa Buritis — Rua Soter Ramos Couto, 62, Buritis, BH',
+    pacote: 'Diversão Essencial',
+    criancas: '9',
+    valor: 953.30,
+    pagamento: '50% + 50%',
+    brinquedos: 'Bate Bolinhas, Cubo de Encaixe, Bolo de chocolate, Sequência de Cores, Caixa Tátil, Percussão, Triângulo Pikler, Carrinho de Picolé, Cabana, Mercadinho',
+    obs: '',
+    parceria: 'Orabolinhas',
+    monitoras: '',
+    etapas: { sinal: true, contrato: true, total: false, realizada: false }
+  }
+];
+
+let festas = [];
+let filtroAtivo = 'todas';
+let editandoId = null;
+
+// ── INICIALIZAÇÃO ──
+function init() {
+  try {
+    const salvo = localStorage.getItem('festas-pedebrinkar');
+    if (salvo) {
+      festas = JSON.parse(salvo);
+    } else {
+      festas = FESTAS_INICIAIS;
+      salvar();
+    }
+  } catch(e) {
+    festas = FESTAS_INICIAIS;
+  }
+  renderizar();
+}
+
+function salvar() {
+  try { localStorage.setItem('festas-pedebrinkar', JSON.stringify(festas)); } catch(e) {}
+}
+
+// ── RENDERIZAÇÃO ──
+function renderizar() {
+  const hoje = new Date();
+  hoje.setHours(0,0,0,0);
+
+  let lista = [...festas].sort((a, b) => new Date(a.data) - new Date(b.data));
+
+  if (filtroAtivo === 'proximas') {
+    lista = lista.filter(f => new Date(f.data) >= hoje && !f.etapas.realizada);
+  } else if (filtroAtivo === 'realizadas') {
+    lista = lista.filter(f => f.etapas.realizada);
+  } else if (filtroAtivo === 'pendente-pagamento') {
+    lista = lista.filter(f => !f.etapas.total && f.valor > 0);
+  }
+
+  // Resumo
+  const proximas = festas.filter(f => new Date(f.data) >= hoje && !f.etapas.realizada);
+  const faturamento = festas.filter(f => f.valor > 0).reduce((s, f) => s + f.valor, 0);
+  const aReceber = festas.filter(f => !f.etapas.total && f.valor > 0).reduce((s, f) => s + f.valor, 0);
+
+  document.getElementById('res-total').textContent = festas.length;
+  document.getElementById('res-proximas').textContent = proximas.length;
+  document.getElementById('res-faturamento').textContent = 'R$' + faturamento.toLocaleString('pt-BR', {minimumFractionDigits: 0, maximumFractionDigits: 0});
+  document.getElementById('res-receber').textContent = 'R$' + aReceber.toLocaleString('pt-BR', {minimumFractionDigits: 0, maximumFractionDigits: 0});
+
+  const container = document.getElementById('lista-festas');
+
+  if (lista.length === 0) {
+    container.innerHTML = `<div class="vazio"><div class="vazio-emoji">🎉</div><div class="vazio-txt">Nenhuma festa encontrada<br>nesse filtro.</div></div>`;
+    return;
+  }
+
+  container.innerHTML = lista.map(f => renderCard(f)).join('');
+}
+
+function renderCard(f) {
+  const data = f.data ? new Date(f.data + 'T12:00:00') : null;
+  const dia = data ? data.getDate() : '?';
+  const mes = data ? data.toLocaleDateString('pt-BR', { month: 'short' }).replace('.','') : '';
+
+  const tagClass = {
+    'Diversão Essencial': 'tag-essencial',
+    'Alegria Completa': 'tag-completa',
+    'Festa dos Sonhos': 'tag-sonhos',
+    'Gratuita / Divulgação': 'tag-gratuita'
+  }[f.pacote] || 'tag-essencial';
+
+  const valorStr = f.valor > 0
+    ? 'R$ ' + f.valor.toLocaleString('pt-BR', {minimumFractionDigits: 2})
+    : 'Gratuita';
+
+  const etapas = [
+    { key: 'sinal', label: 'Sinal pago' },
+    { key: 'contrato', label: 'Contrato assinado' },
+    { key: 'total', label: 'Pago total' },
+    { key: 'realizada', label: 'Festa realizada' }
+  ];
+
+  const etapasHtml = etapas.map(e => `
+    <div class="etapa ${f.etapas[e.key] ? 'feito' : 'pendente'}" onclick="toggleEtapa('${f.id}','${e.key}',event)">
+      <div class="etapa-dot"></div>${e.label}
+    </div>
+  `).join('');
+
+  const parceiraHtml = f.parceria ? `<span class="tag-orabolinhas">🌸 ${f.parceria}</span>` : '';
+
+  const monitorasHtml = f.monitoras ? `
+    <div class="monitoras-lista">
+      ${f.monitoras.split(',').map(m => `<span class="monitora-badge">👩 ${m.trim()}</span>`).join('')}
+    </div>
+  ` : '';
+
+  const brinquedosHtml = f.brinquedos ? `
+    <div class="brinquedos-lista">🧸 ${f.brinquedos}</div>
+  ` : '';
+
+  const obsHtml = f.obs ? `
+    <div class="detalhe-item" style="grid-column:1/-1">
+      <div class="detalhe-label">Observações</div>
+      <div class="detalhe-val">${f.obs}</div>
+    </div>
+  ` : '';
+
+  return `
+  <div class="festa-card" id="card-${f.id}">
+    <div class="festa-header" onclick="toggleDetalhes('${f.id}')">
+      <div class="festa-data-badge">
+        <span class="festa-data-dia">${dia}</span>
+        <span class="festa-data-mes">${mes}</span>
+      </div>
+      <div class="festa-info">
+        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-bottom:4px;">
+          <span class="pacote-tag ${tagClass}">${f.pacote}</span>${parceiraHtml}
+        </div>
+        <div class="festa-nome">${f.nome}</div>
+        <div class="festa-detalhe">${f.horario ? f.horario + ' · ' : ''}${f.local}</div>
+        ${monitorasHtml}
+        <div class="etapas" style="margin-top:8px;">${etapasHtml}</div>
+      </div>
+      <div class="festa-valor ${f.valor === 0 ? 'gratuita' : ''}">${valorStr}</div>
+    </div>
+    <div class="festa-detalhes-wrap" id="det-${f.id}">
+      <div class="detalhes-grid">
+        <div class="detalhe-item">
+          <div class="detalhe-label">Crianças</div>
+          <div class="detalhe-val">${f.criancas || '—'}</div>
+        </div>
+        <div class="detalhe-item">
+          <div class="detalhe-label">Pagamento</div>
+          <div class="detalhe-val">${f.pagamento || '—'}</div>
+        </div>
+        ${obsHtml}
+      </div>
+      ${brinquedosHtml}
+      <div class="festa-acoes">
+        <button class="btn-editar" onclick="editarFesta('${f.id}')">✏️ Editar</button>
+        <button class="btn-excluir" onclick="excluirFesta('${f.id}')">Excluir</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── INTERAÇÕES ──
+function toggleDetalhes(id) {
+  const det = document.getElementById('det-' + id);
+  det.classList.toggle('aberto');
+}
+
+function toggleEtapa(id, key, event) {
+  event.stopPropagation();
+  const festa = festas.find(f => f.id === id);
+  if (!festa) return;
+  festa.etapas[key] = !festa.etapas[key];
+  salvar();
+  renderizar();
+}
+
+function filtrar(tipo, btn) {
+  filtroAtivo = tipo;
+  document.querySelectorAll('.filtro-btn').forEach(b => b.classList.remove('ativo'));
+  btn.classList.add('ativo');
+  renderizar();
+}
+
+// ── MODAL ──
+function abrirModal(festa = null) {
+  editandoId = festa ? festa.id : null;
+  document.getElementById('modal-titulo').textContent = festa ? 'Editar festa' : 'Nova festa';
+  document.getElementById('f-id').value = festa?.id || '';
+  document.getElementById('f-nome').value = festa?.nome || '';
+  document.getElementById('f-data').value = festa?.data || '';
+  document.getElementById('f-horario').value = festa?.horario || '';
+  document.getElementById('f-local').value = festa?.local || '';
+  document.getElementById('f-pacote').value = festa?.pacote || '';
+  document.getElementById('f-criancas').value = festa?.criancas || '';
+  document.getElementById('f-valor').value = festa?.valor > 0 ? festa.valor : '';
+  document.getElementById('f-pagamento').value = festa?.pagamento || '';
+  document.getElementById('f-brinquedos').value = festa?.brinquedos || '';
+  document.getElementById('f-monitoras').value = festa?.monitoras || '';
+  document.getElementById('f-parceria').value = festa?.parceria || '';
+  document.getElementById('f-obs').value = festa?.obs || '';
+  document.getElementById('overlay').classList.add('visivel');
+}
+
+function fecharModal() {
+  document.getElementById('overlay').classList.remove('visivel');
+  editandoId = null;
+}
+
+function fecharSeClicouFora(e) {
+  if (e.target === document.getElementById('overlay')) fecharModal();
+}
+
+function editarFesta(id) {
+  const festa = festas.find(f => f.id === id);
+  if (festa) abrirModal(festa);
+}
+
+function excluirFesta(id) {
+  if (!confirm('Excluir essa festa?')) return;
+  festas = festas.filter(f => f.id !== id);
+  salvar();
+  renderizar();
+}
+
+function salvarFesta() {
+  const nome = document.getElementById('f-nome').value.trim();
+  if (!nome) { alert('Coloca o nome da cliente 💛'); return; }
+
+  const valorRaw = document.getElementById('f-valor').value.replace(',', '.');
+  const valor = parseFloat(valorRaw) || 0;
+
+  const campos = {
+    nome,
+    data: document.getElementById('f-data').value,
+    horario: document.getElementById('f-horario').value,
+    local: document.getElementById('f-local').value,
+    pacote: document.getElementById('f-pacote').value,
+    criancas: document.getElementById('f-criancas').value,
+    valor,
+    pagamento: document.getElementById('f-pagamento').value,
+    brinquedos: document.getElementById('f-brinquedos').value,
+    monitoras: document.getElementById('f-monitoras').value,
+    parceria: document.getElementById('f-parceria').value,
+    obs: document.getElementById('f-obs').value,
+  };
+
+  if (editandoId) {
+    const idx = festas.findIndex(f => f.id === editandoId);
+    if (idx > -1) festas[idx] = { ...festas[idx], ...campos };
+  } else {
+    festas.push({
+      id: 'f' + Date.now(),
+      ...campos,
+      etapas: { sinal: false, contrato: false, total: false, realizada: false }
+    });
+  }
+
+  salvar();
+  fecharModal();
+  renderizar();
+}
+
+init();
+</script>
+</body>
+</html>
