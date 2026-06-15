@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PdB Gestão">
+<meta name="theme-color" content="#662818">
+<title>Gestão · Pé de Brinkar</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --creme:#faf4ee; --creme2:#f5ede0;
+  --pessego:#d4856a; --cacau:#662818;
+  --caramelo:#c4a882; --rosa:#b5897a;
+  --texto:#2a1f14; --suave:#6b4c3b;
+  --borda:rgba(102,40,24,0.12);
+  --verde:#4a7c59; --vermelho:#c0392b; --azul:#2980b9; --amarelo:#d4a017;
+  --sombra:0 2px 12px rgba(102,40,24,0.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--creme);color:var(--texto);min-height:100vh;}
+
+/* HEADER */
+.header{background:var(--cacau);padding:1rem 1.25rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.header-logo{display:flex;align-items:center;gap:8px;}
+.logo-dot{width:28px;height:28px;background:var(--pessego);border-radius:50%;}
+.logo-txt{line-height:1;}
+.logo-pe{font-size:9px;letter-spacing:0.1em;color:var(--pessego);}
+.logo-brinkar{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:white;}
+.header-title{font-size:12px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.5);}
+
+/* TABS */
+.tabs{display:flex;background:var(--cacau);border-top:1px solid rgba(255,255,255,0.08);}
+.tab{flex:1;padding:0.75rem;text-align:center;font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:rgba(255,255,255,0.4);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;}
+.tab.active{color:var(--pessego);border-bottom-color:var(--pessego);}
+
+/* CONTEÚDO */
+.page{display:none;padding:1.25rem;}
+.page.active{display:block;}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:1.25rem;}
+.stat{background:white;border-radius:16px;padding:1rem;border:0.5px solid var(--borda);box-shadow:var(--sombra);}
+.stat-label{font-size:10px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--suave);margin-bottom:4px;}
+.stat-val{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--cacau);line-height:1;}
+.stat-val.pessego{color:var(--pessego);}
+.stat-val.verde{color:var(--verde);}
+
+/* FILTROS */
+.filtros{display:flex;gap:6px;margin-bottom:1rem;overflow-x:auto;padding-bottom:4px;}
+.filtros::-webkit-scrollbar{display:none;}
+.filtro{padding:5px 14px;border-radius:50px;font-size:11px;font-weight:500;border:1px solid var(--borda);background:white;color:var(--suave);cursor:pointer;white-space:nowrap;transition:all 0.15s;}
+.filtro.active{background:var(--cacau);color:white;border-color:var(--cacau);}
+
+/* BOTÃO NOVO */
+.btn-novo{width:100%;background:var(--pessego);color:white;border:none;border-radius:14px;padding:0.85rem;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:1rem;display:flex;align-items:center;justify-content:center;gap:6px;transition:opacity 0.15s;}
+.btn-novo:active{opacity:0.85;}
+
+/* CARDS */
+.cards{display:flex;flex-direction:column;gap:10px;}
+.card{background:white;border-radius:16px;padding:1rem 1.1rem;border:0.5px solid var(--borda);box-shadow:var(--sombra);}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.5rem;}
+.card-nome{font-weight:600;font-size:15px;color:var(--cacau);}
+.card-valor{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--pessego);}
+.card-info{font-size:12px;color:var(--suave);line-height:1.7;}
+.card-info span{display:inline-block;margin-right:10px;}
+.card-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:0.75rem;padding-top:0.75rem;border-top:1px solid var(--borda);}
+.badge{font-size:10px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;padding:3px 10px;border-radius:50px;}
+.badge-enviado{background:#fff3cd;color:#856404;}
+.badge-negociacao{background:#cce5ff;color:#004085;}
+.badge-fechado{background:#d4edda;color:#155724;}
+.badge-perdido{background:#f8d7da;color:#721c24;}
+.badge-pendente{background:#fff3cd;color:#856404;}
+.badge-parcial{background:#cce5ff;color:#004085;}
+.badge-pago{background:#d4edda;color:#155724;}
+.card-acoes{display:flex;gap:6px;}
+.btn-acao{background:none;border:1px solid var(--borda);border-radius:8px;padding:4px 10px;font-size:11px;font-weight:500;color:var(--suave);cursor:pointer;transition:all 0.15s;}
+.btn-acao:hover{background:var(--creme2);}
+.btn-acao.destaque{background:var(--cacau);color:white;border-color:var(--cacau);}
+.btn-acao.verde{background:var(--verde);color:white;border-color:var(--verde);}
+.btn-acao.danger{background:#c0392b;color:white;border-color:#c0392b;}
+
+/* EMPTY */
+.empty{text-align:center;padding:3rem 1rem;color:var(--suave);}
+.empty-icon{font-size:2.5rem;margin-bottom:0.75rem;}
+.empty-txt{font-size:14px;line-height:1.6;}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(38,20,10,0.5);z-index:200;align-items:flex-end;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--creme);border-radius:24px 24px 0 0;padding:1.5rem 1.25rem 2rem;width:100%;max-height:92vh;overflow-y:auto;}
+.modal-handle{width:36px;height:4px;background:var(--borda);border-radius:2px;margin:0 auto 1.25rem;}
+.modal-title{font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--cacau);margin-bottom:1.25rem;}
+.modal-title em{font-style:italic;color:var(--pessego);}
+.form-group{margin-bottom:0.85rem;}
+.form-label{font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--suave);margin-bottom:5px;display:block;}
+.form-input,.form-select,.form-textarea{width:100%;padding:0.7rem 0.9rem;border:1px solid var(--borda);border-radius:12px;font-size:14px;font-family:'DM Sans',sans-serif;background:white;color:var(--texto);outline:none;transition:border 0.15s;}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--pessego);}
+.form-textarea{resize:vertical;min-height:70px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.modal-footer{display:flex;gap:8px;margin-top:1.25rem;}
+.btn-salvar{flex:1;background:var(--pessego);color:white;border:none;border-radius:12px;padding:0.85rem;font-size:14px;font-weight:600;cursor:pointer;}
+.btn-cancelar{background:none;border:1px solid var(--borda);border-radius:12px;padding:0.85rem 1.25rem;font-size:14px;font-weight:500;color:var(--suave);cursor:pointer;}
+
+/* TOAST */
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(100px);background:var(--cacau);color:white;padding:0.75rem 1.5rem;border-radius:50px;font-size:13px;font-weight:500;z-index:300;transition:transform 0.3s;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* STATUS SELECT */
+.status-select{font-size:11px;font-weight:600;border:1px solid var(--borda);border-radius:8px;padding:3px 8px;background:white;color:var(--texto);cursor:pointer;}
+
+@media(min-width:500px){
+  .stats{grid-template-columns:repeat(4,1fr);}
+  .page{max-width:600px;margin:0 auto;}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">
+    <div class="logo-dot"></div>
+    <div class="logo-txt">
+      <div class="logo-pe">Pé de</div>
+      <div class="logo-brinkar">Brinkar</div>
+    </div>
+  </div>
+  <div class="header-title">Gestão</div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="mudarAba('orcamentos')">📋 Orçamentos</div>
+  <div class="tab" onclick="mudarAba('festas')">🎉 Festas</div>
+</div>
+
+<!-- ABA ORÇAMENTOS -->
+<div class="page active" id="page-orcamentos">
+  <div class="stats" id="stats-orc"></div>
+  <div class="filtros" id="filtros-orc">
+    <div class="filtro active" onclick="filtrarOrc('todos')">Todos</div>
+    <div class="filtro" onclick="filtrarOrc('Enviado')">Enviado</div>
+    <div class="filtro" onclick="filtrarOrc('Em negociação')">Em negociação</div>
+    <div class="filtro" onclick="filtrarOrc('Fechado')">Fechado</div>
+    <div class="filtro" onclick="filtrarOrc('Perdido')">Perdido</div>
+  </div>
+  <button class="btn-novo" onclick="abrirModalOrc()">＋ Novo orçamento</button>
+  <div class="cards" id="lista-orc"></div>
+</div>
+
+<!-- ABA FESTAS -->
+<div class="page" id="page-festas">
+  <div class="stats" id="stats-fest"></div>
+  <div class="filtros" id="filtros-fest">
+    <div class="filtro active" onclick="filtrarFest('todos')">Todas</div>
+    <div class="filtro" onclick="filtrarFest('Próximas')">Próximas</div>
+    <div class="filtro" onclick="filtrarFest('Realizadas')">Realizadas</div>
+    <div class="filtro" onclick="filtrarFest('Pgto pendente')">Pgto pendente</div>
+  </div>
+  <button class="btn-novo" onclick="abrirModalFest()">＋ Nova festa</button>
+  <div class="cards" id="lista-fest"></div>
+</div>
+
+<!-- MODAL ORÇAMENTO -->
+<div class="modal-overlay" id="modal-orc">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-orc-title">Novo <em>orçamento</em></div>
+    <input type="hidden" id="orc-edit-id">
+    <div class="form-group">
+      <label class="form-label">Nome da cliente</label>
+      <input class="form-input" id="orc-nome" placeholder="Ex: Mariana">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Data da festa</label>
+        <input class="form-input" type="date" id="orc-data">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Horário</label>
+        <input class="form-input" type="time" id="orc-horario">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Local</label>
+      <input class="form-input" id="orc-local" placeholder="Ex: Bairro Lourdes, BH">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Pacote</label>
+        <select class="form-select" id="orc-pacote">
+          <option value="">Selecione</option>
+          <option>Diversão Essencial</option>
+          <option>Alegria Completa</option>
+          <option>Festa dos Sonhos</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nº de crianças</label>
+        <input class="form-input" type="number" id="orc-criancas" placeholder="Ex: 15">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Duração (horas)</label>
+        <input class="form-input" type="number" id="orc-duracao" placeholder="Ex: 4" value="4">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Valor total (R$)</label>
+        <input class="form-input" type="number" id="orc-valor" placeholder="Ex: 1277">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Ocasião</label>
+      <input class="form-input" id="orc-ocasiao" placeholder="Ex: Aniversário de 2 anos">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Frete (embutido no valor)</label>
+      <input class="form-input" type="number" id="orc-frete" placeholder="0 se não houver">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Status</label>
+      <select class="form-select" id="orc-status">
+        <option>Enviado</option>
+        <option>Em negociação</option>
+        <option>Fechado</option>
+        <option>Perdido</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Observações</label>
+      <textarea class="form-textarea" id="orc-obs" placeholder="Alguma observação..."></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancelar" onclick="fecharModal('modal-orc')">Cancelar</button>
+      <button class="btn-salvar" onclick="salvarOrc()">💛 Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL FESTA -->
+<div class="modal-overlay" id="modal-fest">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-fest-title">Nova <em>festa</em></div>
+    <input type="hidden" id="fest-edit-id">
+    <div class="form-group">
+      <label class="form-label">Nome da cliente</label>
+      <input class="form-input" id="fest-nome" placeholder="Ex: Mariana">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Data do evento</label>
+        <input class="form-input" type="date" id="fest-data">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Horário</label>
+        <input class="form-input" type="time" id="fest-horario">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Local</label>
+      <input class="form-input" id="fest-local" placeholder="Ex: Bairro Lourdes, BH">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Pacote</label>
+        <select class="form-select" id="fest-pacote">
+          <option value="">Selecione</option>
+          <option>Diversão Essencial</option>
+          <option>Alegria Completa</option>
+          <option>Festa dos Sonhos</option>
+          <option>Gratuita / Divulgação</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nº de crianças</label>
+        <input class="form-input" type="number" id="fest-criancas" placeholder="Ex: 15">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Valor total (R$)</label>
+      <input class="form-input" type="number" id="fest-valor" placeholder="Ex: 1277">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Pagamento</label>
+      <select class="form-select" id="fest-pgto">
+        <option value="">Selecione</option>
+        <option>Pendente</option>
+        <option>Sinal recebido</option>
+        <option>Parcial</option>
+        <option>Pago</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Monitoras</label>
+      <input class="form-input" type="number" id="fest-monitoras" placeholder="Ex: 2">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Parceria</label>
+      <select class="form-select" id="fest-parceria">
+        <option value="">Nenhuma</option>
+        <option>Orabolinhas (10% desconto)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Ocasião</label>
+      <input class="form-input" id="fest-ocasiao" placeholder="Ex: Aniversário de 2 anos">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Observações</label>
+      <textarea class="form-textarea" id="fest-obs" placeholder="Alguma observação..."></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancelar" onclick="fecharModal('modal-fest')">Cancelar</button>
+      <button class="btn-salvar" onclick="salvarFest()">💛 Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── STORAGE ──────────────────────────────────────────────
+const KEYS = { orc: 'pdb_orcamentos', fest: 'pdb_festas' };
+
+function load(key) {
+  try { return JSON.parse(localStorage.getItem(key)) || []; } catch { return []; }
+}
+function save(key, data) {
+  localStorage.setItem(key, JSON.stringify(data));
+}
+
+let orcamentos = load(KEYS.orc);
+let festas = load(KEYS.fest);
+let filtroOrc = 'todos';
+let filtroFest = 'todos';
+
+// ── UTILS ──────────────────────────────────────────────
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+
+function fmtData(d) {
+  if (!d) return '—';
+  const [y, m, dia] = d.split('-');
+  const meses = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  return `${dia}/${meses[parseInt(m)-1]}`;
+}
+
+function fmtDataExtenso(d) {
+  if (!d) return '';
+  const [y, m, dia] = d.split('-');
+  const meses = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  return `${parseInt(dia)} de ${meses[parseInt(m)-1]}`;
+}
+
+function diaSemana(d) {
+  if (!d) return '';
+  const dias = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+  return dias[new Date(d + 'T12:00:00').getDay()];
+}
+
+function fmtHora(h) {
+  if (!h) return '';
+  return h.replace(':', 'h');
+}
+
+function fmtValor(v) {
+  if (!v) return '—';
+  return 'R$ ' + parseFloat(v).toLocaleString('pt-BR', {minimumFractionDigits:2});
+}
+
+function badgeOrc(status) {
+  const map = {
+    'Enviado': 'badge-enviado',
+    'Em negociação': 'badge-negociacao',
+    'Fechado': 'badge-fechado',
+    'Perdido': 'badge-perdido',
+  };
+  return `<span class="badge ${map[status]||''}">${status}</span>`;
+}
+
+function badgePgto(status) {
+  const map = {
+    'Pendente': 'badge-pendente',
+    'Sinal recebido': 'badge-negociacao',
+    'Parcial': 'badge-parcial',
+    'Pago': 'badge-pago',
+  };
+  return `<span class="badge ${map[status]||''}">${status||'—'}</span>`;
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// ── ABAS ──────────────────────────────────────────────
+function mudarAba(aba) {
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    t.classList.toggle('active', (i===0 && aba==='orcamentos') || (i===1 && aba==='festas'));
+  });
+  document.getElementById('page-orcamentos').classList.toggle('active', aba==='orcamentos');
+  document.getElementById('page-festas').classList.toggle('active', aba==='festas');
+}
+
+// ── MODAIS ──────────────────────────────────────────────
+function abrirModalOrc(id) {
+  document.getElementById('modal-orc-title').innerHTML = id ? 'Editar <em>orçamento</em>' : 'Novo <em>orçamento</em>';
+  document.getElementById('orc-edit-id').value = id || '';
+  if (id) {
+    const o = orcamentos.find(x => x.id === id);
+    document.getElementById('orc-nome').value = o.nome || '';
+    document.getElementById('orc-data').value = o.data || '';
+    document.getElementById('orc-horario').value = o.horario || '';
+    document.getElementById('orc-local').value = o.local || '';
+    document.getElementById('orc-pacote').value = o.pacote || '';
+    document.getElementById('orc-criancas').value = o.criancas || '';
+    document.getElementById('orc-duracao').value = o.duracao || 4;
+    document.getElementById('orc-valor').value = o.valor || '';
+    document.getElementById('orc-ocasiao').value = o.ocasiao || '';
+    document.getElementById('orc-frete').value = o.frete || '';
+    document.getElementById('orc-status').value = o.status || 'Enviado';
+    document.getElementById('orc-obs').value = o.obs || '';
+  } else {
+    ['orc-nome','orc-data','orc-horario','orc-local','orc-obs','orc-ocasiao','orc-frete'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('orc-pacote').value = '';
+    document.getElementById('orc-criancas').value = '';
+    document.getElementById('orc-duracao').value = 4;
+    document.getElementById('orc-valor').value = '';
+    document.getElementById('orc-status').value = 'Enviado';
+  }
+  document.getElementById('modal-orc').classList.add('open');
+}
+
+function abrirModalFest(id, fromOrc) {
+  document.getElementById('modal-fest-title').innerHTML = id ? 'Editar <em>festa</em>' : 'Nova <em>festa</em>';
+  document.getElementById('fest-edit-id').value = id || '';
+  if (id && !fromOrc) {
+    const f = festas.find(x => x.id === id);
+    document.getElementById('fest-nome').value = f.nome || '';
+    document.getElementById('fest-data').value = f.data || '';
+    document.getElementById('fest-horario').value = f.horario || '';
+    document.getElementById('fest-local').value = f.local || '';
+    document.getElementById('fest-pacote').value = f.pacote || '';
+    document.getElementById('fest-criancas').value = f.criancas || '';
+    document.getElementById('fest-valor').value = f.valor || '';
+    document.getElementById('fest-pgto').value = f.pgto || '';
+    document.getElementById('fest-monitoras').value = f.monitoras || '';
+    document.getElementById('fest-parceria').value = f.parceria || '';
+    document.getElementById('fest-ocasiao').value = f.ocasiao || '';
+    document.getElementById('fest-obs').value = f.obs || '';
+  } else if (fromOrc) {
+    // Pré-preencher da festa migrada
+    const o = orcamentos.find(x => x.id === fromOrc);
+    document.getElementById('fest-edit-id').value = '';
+    document.getElementById('fest-nome').value = o.nome || '';
+    document.getElementById('fest-data').value = o.data || '';
+    document.getElementById('fest-horario').value = o.horario || '';
+    document.getElementById('fest-local').value = o.local || '';
+    document.getElementById('fest-pacote').value = o.pacote || '';
+    document.getElementById('fest-criancas').value = o.criancas || '';
+    document.getElementById('fest-valor').value = o.valor || '';
+    document.getElementById('fest-ocasiao').value = o.ocasiao || '';
+    document.getElementById('fest-obs').value = o.obs || '';
+    document.getElementById('fest-pgto').value = 'Pendente';
+    document.getElementById('fest-monitoras').value = '';
+    document.getElementById('fest-parceria').value = '';
+  } else {
+    ['fest-nome','fest-data','fest-horario','fest-local','fest-obs','fest-ocasiao'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('fest-pacote').value = '';
+    document.getElementById('fest-criancas').value = '';
+    document.getElementById('fest-valor').value = '';
+    document.getElementById('fest-pgto').value = '';
+    document.getElementById('fest-monitoras').value = '';
+    document.getElementById('fest-parceria').value = '';
+  }
+  document.getElementById('modal-fest').classList.add('open');
+}
+
+function fecharModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+// ── SALVAR ──────────────────────────────────────────────
+function salvarOrc() {
+  const nome = document.getElementById('orc-nome').value.trim();
+  if (!nome) { toast('Informe o nome da cliente'); return; }
+  const id = document.getElementById('orc-edit-id').value;
+  const status = document.getElementById('orc-status').value;
+  const obj = {
+    id: id || uid(),
+    nome, status,
+    data: document.getElementById('orc-data').value,
+    horario: document.getElementById('orc-horario').value,
+    local: document.getElementById('orc-local').value,
+    pacote: document.getElementById('orc-pacote').value,
+    criancas: document.getElementById('orc-criancas').value,
+    duracao: document.getElementById('orc-duracao').value,
+    valor: document.getElementById('orc-valor').value,
+    ocasiao: document.getElementById('orc-ocasiao').value,
+    frete: document.getElementById('orc-frete').value,
+    obs: document.getElementById('orc-obs').value,
+    criadoEm: id ? (orcamentos.find(x=>x.id===id)||{}).criadoEm : new Date().toISOString(),
+  };
+  if (id) {
+    orcamentos = orcamentos.map(x => x.id === id ? obj : x);
+  } else {
+    orcamentos.unshift(obj);
+  }
+  save(KEYS.orc, orcamentos);
+  fecharModal('modal-orc');
+  renderOrc();
+
+  // Se fechado, perguntar sobre migrar para festas
+  if (status === 'Fechado') {
+    setTimeout(() => {
+      if (confirm(`🎉 Orçamento de ${nome} fechado!\n\nMigrar para a aba de Festas agora?`)) {
+        abrirModalFest(null, obj.id);
+        mudarAba('festas');
+      }
+    }, 300);
+  }
+  toast(id ? 'Orçamento atualizado!' : 'Orçamento salvo!');
+}
+
+function salvarFest() {
+  const nome = document.getElementById('fest-nome').value.trim();
+  if (!nome) { toast('Informe o nome da cliente'); return; }
+  const id = document.getElementById('fest-edit-id').value;
+  const obj = {
+    id: id || uid(),
+    nome,
+    data: document.getElementById('fest-data').value,
+    horario: document.getElementById('fest-horario').value,
+    local: document.getElementById('fest-local').value,
+    pacote: document.getElementById('fest-pacote').value,
+    criancas: document.getElementById('fest-criancas').value,
+    valor: document.getElementById('fest-valor').value,
+    pgto: document.getElementById('fest-pgto').value,
+    monitoras: document.getElementById('fest-monitoras').value,
+    parceria: document.getElementById('fest-parceria').value,
+    ocasiao: document.getElementById('fest-ocasiao').value,
+    obs: document.getElementById('fest-obs').value,
+  };
+  if (id) {
+    festas = festas.map(x => x.id === id ? obj : x);
+  } else {
+    festas.unshift(obj);
+  }
+  save(KEYS.fest, festas);
+  fecharModal('modal-fest');
+  renderFest();
+  toast(id ? 'Festa atualizada!' : 'Festa salva!');
+}
+
+// ── DELETAR ──────────────────────────────────────────────
+function deletarOrc(id) {
+  if (!confirm('Remover este orçamento?')) return;
+  orcamentos = orcamentos.filter(x => x.id !== id);
+  save(KEYS.orc, orcamentos);
+  renderOrc();
+  toast('Orçamento removido');
+}
+
+function deletarFest(id) {
+  if (!confirm('Remover esta festa?')) return;
+  festas = festas.filter(x => x.id !== id);
+  save(KEYS.fest, festas);
+  renderFest();
+  toast('Festa removida');
+}
+
+// ── MIGRAR PARA FESTA ──────────────────────────────────────────────
+function migrarParaFesta(orcId) {
+  abrirModalFest(null, orcId);
+  mudarAba('festas');
+}
+
+// ── GERAR PROPOSTA HTML ──────────────────────────────────────────────
+const PACOTES = {
+  'Diversão Essencial': { descricao:'Até 9 crianças', brinquedos:'10 brinquedos', p:'4 itens', m:'4 itens', g:'2 itens', monitoras:'1 monitora', mesa:false },
+  'Alegria Completa':   { descricao:'Até 15 crianças', brinquedos:'15 brinquedos', p:'6 itens', m:'6 itens', g:'3 itens', monitoras:'1 monitora', mesa:true },
+  'Festa dos Sonhos':   { descricao:'A partir de 16 crianças', brinquedos:'20 brinquedos', p:'8 itens', m:'8 itens', g:'4 itens', monitoras:'2 monitoras', mesa:true },
+};
+
+function gerarProposta(orcId) {
+  const o = orcamentos.find(x => x.id === orcId);
+  if (!o) return;
+  const pk = PACOTES[o.pacote] || { descricao:'', brinquedos:'brinquedos', p:'—', m:'—', g:'—', monitoras:'—', mesa:true };
+  const dataExtenso = fmtDataExtenso(o.data);
+  const diaS = diaSemana(o.data);
+  const horario = fmtHora(o.horario);
+  const duracao = (o.duracao || 4) + ' horas';
+  const valor = fmtValor(o.valor);
+  const temFrete = o.frete && parseFloat(o.frete) > 0;
+  const cidade = (o.local || '').split(',').pop().trim() || o.local || '';
+
+  // Calcular horário fim
+  let horarioFim = '';
+  if (o.horario && o.duracao) {
+    const [hh, mm] = o.horario.split(':').map(Number);
+    const total = hh * 60 + mm + parseInt(o.duracao) * 60;
+    horarioFim = `${String(Math.floor(total/60)).padStart(2,'0')}h${mm > 0 ? String(mm).padStart(2,'0') : ''}`;
+  }
+
+  const mesaItem = pk.mesa ? `
+    <div class="inc-item">
+      <div class="inc-icon">🪑</div>
+      <div class="inc-texto"><strong>Mesa, cadeiras e desenhos para colorir</strong>Inclusos no pacote ${o.pacote}.</div>
+    </div>` : '';
+
+  const freteItem = temFrete ? `
+    <div class="inc-item">
+      <div class="inc-icon">🚚</div>
+      <div class="inc-texto"><strong>Frete incluso</strong>Entrega, montagem e retirada em ${cidade}.</div>
+    </div>` : '';
+
+  const ocasiaoItem = o.ocasiao ? `
+    <div class="det-item det-full">
+      <div class="det-label">Ocasião</div>
+      <div class="det-val">${o.ocasiao}</div>
+    </div>` : '';
+
+  const localItem = o.local ? `
+    <div class="det-item det-full">
+      <div class="det-label">Local</div>
+      <div class="det-val">${o.local}</div>
+    </div>` : '';
+
+  const horarioItem = horario ? `
+    <div class="det-item">
+      <div class="det-label">Horário</div>
+      <div class="det-val">${horario}</div>
+      <div class="det-sub">Montagem 30min antes</div>
+    </div>` : '';
+
+  const duracaoItem = `
+    <div class="det-item">
+      <div class="det-label">Duração</div>
+      <div class="det-val">${duracao}</div>
+      ${horarioFim ? `<div class="det-sub">Até às ${horarioFim}</div>` : ''}
+    </div>`;
+
+  const html = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proposta Pé de Brinkar — ${o.nome}</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--creme:#faf4ee;--creme2:#f5ede0;--pessego:#d4856a;--cacau:#662818;--caramelo:#c4a882;--rosa:#b5897a;--texto:#2a1f14;--suave:#6b4c3b;--borda:rgba(102,40,24,0.1);}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--creme);color:var(--texto);}
+.capa{background:var(--cacau);padding:4rem 2.5rem 3.5rem;text-align:center;position:relative;overflow:hidden;}
+.capa::before{content:'';position:absolute;width:350px;height:350px;background:var(--pessego);border-radius:50%;opacity:0.1;top:-120px;right:-60px;}
+.capa::after{content:'';position:absolute;width:200px;height:200px;background:var(--caramelo);border-radius:50%;opacity:0.08;bottom:-60px;left:-40px;}
+.capa-inner{position:relative;z-index:1;}
+.logo-area{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:2rem;}
+.logo-circulo{width:40px;height:40px;background:var(--pessego);border-radius:50%;}
+.logo-texto{text-align:left;}
+.logo-pe{font-size:12px;font-weight:500;letter-spacing:0.08em;color:var(--pessego);}
+.logo-brinkar{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:white;line-height:1;}
+.capa-tag{display:inline-block;font-size:10px;font-weight:500;letter-spacing:0.15em;text-transform:uppercase;color:var(--caramelo);border:1px solid rgba(196,168,130,0.3);padding:5px 16px;border-radius:50px;margin-bottom:1.5rem;}
+.capa h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,2.8rem);color:white;line-height:1.2;margin-bottom:0.4rem;}
+.capa h1 em{font-style:italic;color:var(--pessego);}
+.capa-sub{font-size:13px;color:rgba(255,255,255,0.4);margin-bottom:2rem;}
+.capa-pills{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;}
+.pill{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:50px;padding:6px 16px;font-size:12px;color:rgba(255,255,255,0.7);}
+.pill strong{color:var(--caramelo);}
+.sec{padding:2.5rem 2rem;border-bottom:1px solid var(--borda);}
+.sec-alt{background:var(--creme2);}
+.sec-label{font-size:10px;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;color:var(--pessego);margin-bottom:0.5rem;}
+.sec-title{font-family:'Playfair Display',serif;font-size:1.7rem;color:var(--cacau);line-height:1.2;margin-bottom:0.6rem;}
+.sec-title em{font-style:italic;color:var(--pessego);}
+.bv-card{background:white;border-radius:20px;padding:2rem;border:0.5px solid var(--borda);text-align:center;}
+.bv-card p{font-size:15px;color:var(--suave);line-height:1.8;margin-bottom:1rem;}
+.bv-card p:last-child{margin-bottom:0;}
+.bv-destaque{font-family:'Playfair Display',serif;font-style:italic;font-size:1.1rem;color:var(--cacau);}
+.detalhes-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.det-item{background:white;border-radius:16px;padding:1.1rem 1.25rem;border:0.5px solid var(--borda);}
+.det-label{font-size:10px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--pessego);margin-bottom:4px;}
+.det-val{font-size:15px;font-weight:500;color:var(--cacau);}
+.det-sub{font-size:12px;color:var(--suave);margin-top:2px;}
+.det-full{grid-column:1/-1;}
+.pacote-card{background:var(--cacau);border-radius:20px;padding:1.75rem;}
+.pacote-nome{font-size:10px;font-weight:500;letter-spacing:0.15em;text-transform:uppercase;color:var(--caramelo);margin-bottom:0.4rem;}
+.pacote-titulo{font-family:'Playfair Display',serif;font-size:1.6rem;color:white;margin-bottom:1.25rem;}
+.pacote-itens{display:flex;flex-direction:column;gap:8px;}
+.p-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.08);}
+.p-item:last-child{border-bottom:none;}
+.p-nome{font-size:13px;color:rgba(255,255,255,0.7);}
+.p-val{font-size:13px;font-weight:500;color:var(--caramelo);}
+.incluso-lista{display:flex;flex-direction:column;gap:8px;}
+.inc-item{display:flex;gap:10px;align-items:flex-start;background:white;border-radius:12px;padding:0.85rem 1rem;border:0.5px solid var(--borda);}
+.inc-icon{width:28px;height:28px;background:var(--creme2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.inc-texto{font-size:13px;color:var(--suave);line-height:1.55;}
+.inc-texto strong{color:var(--cacau);display:block;margin-bottom:1px;}
+.cond-lista{display:flex;flex-direction:column;gap:8px;}
+.cond-item{background:white;border-radius:12px;padding:0.85rem 1rem;border:0.5px solid var(--borda);font-size:13px;color:var(--suave);line-height:1.55;}
+.cond-item strong{color:var(--cacau);}
+.validade-box{background:var(--pessego);border-radius:16px;padding:1.25rem 1.5rem;text-align:center;margin-top:1.5rem;}
+.validade-box p{font-size:13px;color:rgba(255,255,255,0.85);line-height:1.6;}
+.validade-box strong{color:white;font-size:15px;}
+.rodape{background:var(--cacau);padding:2.5rem 2rem;text-align:center;}
+.rodape p{font-size:12px;color:rgba(255,255,255,0.35);line-height:2;}
+.rodape strong{color:rgba(255,255,255,0.6);}
+.rodape .tagline{font-family:'Playfair Display',serif;font-style:italic;font-size:1rem;color:rgba(255,255,255,0.25);margin-top:1rem;}
+@media(max-width:500px){.detalhes-grid{grid-template-columns:1fr;}.det-full{grid-column:1;}.capa{padding:3rem 1.5rem 2.5rem;}.sec{padding:2rem 1.25rem;}}
+</style>
+</head>
+<body>
+<div class="capa">
+  <div class="capa-inner">
+    <div class="logo-area">
+      <div class="logo-circulo"></div>
+      <div class="logo-texto">
+        <div class="logo-pe">Pé de</div>
+        <div class="logo-brinkar">Brinkar</div>
+      </div>
+    </div>
+    <div class="capa-tag">Proposta personalizada</div>
+    <h1>Olá, <em>${o.nome}!</em></h1>
+    <p class="capa-sub">Preparamos tudo com carinho para a festa da sua criança ✨</p>
+    <div class="capa-pills">
+      ${dataExtenso ? `<span class="pill">📅 <strong>${dataExtenso}</strong></span>` : ''}
+      ${horario ? `<span class="pill">⏰ <strong>${horario}</strong></span>` : ''}
+      <span class="pill">⏱ <strong>${duracao}</strong></span>
+      ${o.criancas ? `<span class="pill">👧 <strong>${o.criancas} crianças</strong></span>` : ''}
+      ${cidade ? `<span class="pill">📍 <strong>${cidade}</strong></span>` : ''}
+    </div>
+  </div>
+</div>
+
+<div class="sec">
+  <div class="sec-label">Para você</div>
+  <div class="sec-title">Vamos criar algo <em>inesquecível</em></div>
+  <div class="bv-card">
+    <p>Que alegria poder fazer parte desse momento tão especial! Preparamos esta proposta com muito cuidado, pensando em cada detalhe para que sua criança e seus convidados vivam uma experiência única — cheia de brincar livre, conexão e memórias que ficam para sempre.</p>
+    <p class="bv-destaque">"Criando conexões, resgatando a essência do brincar."</p>
+  </div>
+</div>
+
+<div class="sec sec-alt">
+  <div class="sec-label">Detalhes do evento</div>
+  <div class="sec-title">Sua <em>festa</em></div>
+  <div class="detalhes-grid">
+    ${dataExtenso ? `<div class="det-item"><div class="det-label">Data</div><div class="det-val">${dataExtenso}</div><div class="det-sub">${diaS}</div></div>` : ''}
+    ${horarioItem}
+    ${duracaoItem}
+    ${o.criancas ? `<div class="det-item"><div class="det-label">Crianças</div><div class="det-val">${o.criancas} crianças</div></div>` : ''}
+    ${ocasiaoItem}
+    ${localItem}
+  </div>
+</div>
+
+<div class="sec">
+  <div class="sec-label">Pacote contratado</div>
+  <div class="sec-title">${o.pacote || 'Pacote'}</div>
+  <div class="pacote-card">
+    <div class="pacote-nome">${o.pacote} · ${pk.descricao}</div>
+    <div class="pacote-titulo">${pk.brinquedos} cuidadosamente selecionados</div>
+    <div class="pacote-itens">
+      <div class="p-item"><span class="p-nome">Brinquedos pequenos</span><span class="p-val">${pk.p}</span></div>
+      <div class="p-item"><span class="p-nome">Brinquedos médios</span><span class="p-val">${pk.m}</span></div>
+      <div class="p-item"><span class="p-nome">Brinquedos grandes</span><span class="p-val">${pk.g}</span></div>
+      <div class="p-item"><span class="p-nome">Monitoras inclusas</span><span class="p-val">${pk.monitoras}</span></div>
+    </div>
+    <div style="text-align:center;margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid rgba(255,255,255,0.1);">
+      <div style="font-size:10px;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;color:var(--caramelo);margin-bottom:6px;">Investimento total</div>
+      <div style="font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:700;color:white;line-height:1;">${valor}</div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.45);margin-top:4px;">${duracao} de festa${cidade ? ' · ' + cidade : ''}</div>
+    </div>
+  </div>
+</div>
+
+<div class="sec sec-alt">
+  <div class="sec-label">Tudo incluso</div>
+  <div class="sec-title">O que você <em>recebe</em></div>
+  <div class="incluso-lista">
+    <div class="inc-item"><div class="inc-icon">🪵</div><div class="inc-texto"><strong>${pk.brinquedos} de madeira montessorianos</strong>Selecionados para estimular o brincar livre, criativo e educativo.</div></div>
+    <div class="inc-item"><div class="inc-icon">🧩</div><div class="inc-texto"><strong>Tatame EVA</strong>Simula madeira, tamanho adequado ao pacote contratado.</div></div>
+    ${mesaItem}
+    <div class="inc-item"><div class="inc-icon">👩</div><div class="inc-texto"><strong>${pk.monitoras} treinadas</strong>Para orientar, engajar e garantir um ambiente seguro e acolhedor.</div></div>
+    ${freteItem}
+    <div class="inc-item"><div class="inc-icon">⚙️</div><div class="inc-texto"><strong>Montagem e desmontagem</strong>Tudo pronto 30 minutos antes do início. Tolerância de 15 minutos para desmontagem.</div></div>
+  </div>
+</div>
+
+<div class="sec">
+  <div class="sec-label">Adicionais disponíveis</div>
+  <div class="sec-title">Personalize ainda <em>mais</em></div>
+  <div class="incluso-lista">
+    <div class="inc-item"><div class="inc-icon">🪵</div><div class="inc-texto"><strong>Brinquedo grande adicional — R$ 170,00</strong>Amplie o espaço lúdico com mais um brinquedo grande do nosso acervo.</div></div>
+    <div class="inc-item"><div class="inc-icon">🎲</div><div class="inc-texto"><strong>Brinquedo médio adicional — R$ 80,00</strong>Mais opções de exploração para as crianças.</div></div>
+    <div class="inc-item"><div class="inc-icon">🧸</div><div class="inc-texto"><strong>Brinquedo pequeno adicional — R$ 30,00</strong>Incremente a variedade de atividades.</div></div>
+    <div class="inc-item"><div class="inc-icon">⏰</div><div class="inc-texto"><strong>Hora extra antecipada — R$ 250,00</strong>Quando contratada antes do evento.</div></div>
+    <div class="inc-item"><div class="inc-icon">⏰</div><div class="inc-texto"><strong>Hora extra no dia — R$ 300,00</strong>Caso a festa precise ser estendida no próprio dia do evento.</div></div>
+    <div class="inc-item"><div class="inc-icon">👩</div><div class="inc-texto"><strong>Monitora extra — R$ 180,00</strong>Para festas acima de 30 crianças, a contratação de monitora extra é obrigatória.</div></div>
+    <div class="inc-item"><div class="inc-icon">👧</div><div class="inc-texto"><strong>Criança extra no dia — R$ 40,00 por criança</strong>Caso o número de crianças ultrapasse o previsto no dia do evento.</div></div>
+  </div>
+</div>
+
+<div class="sec sec-alt">
+  <div class="sec-label">Condições</div>
+  <div class="sec-title">Pagamento e <em>políticas</em></div>
+  <div class="cond-lista">
+    <div class="cond-item"><strong>Pagamento:</strong> 50% no fechamento + 50% até 1 dia útil antes do evento.</div>
+    <div class="cond-item"><strong>Formas:</strong> Pix, transferência bancária e cartão de crédito.</div>
+    <div class="cond-item"><strong>Reserva:</strong> Confirmada após assinatura do contrato e pagamento dos 50%.</div>
+    <div class="cond-item"><strong>Cancelamento:</strong> Mais de 30 dias (25% retido) · Menos de 30 dias (50% retido) · Menos de 5 dias (100%).</div>
+  </div>
+  <div class="validade-box">
+    <p>⏳ <strong>Proposta válida por 10 dias</strong><br>Após esse prazo, os valores podem ser revisados conforme disponibilidade.</p>
+  </div>
+</div>
+
+<div class="rodape">
+  <p><strong>Pé de Brinkar</strong><br>@pedebrinkar · (31) 97129-1204 · pedebrinkar.com.br<br>Locação de brinquedos montessorianos · BH e região</p>
+  <p class="tagline">"Transformar o mundo, um brinquedo de cada vez."</p>
+</div>
+</body>
+</html>`;
+
+  const blob = new Blob([html], { type: 'text/html' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `proposta-${o.nome.toLowerCase().replace(/\s+/g,'-')}.html`;
+  a.click();
+  toast('Proposta gerada! ✨');
+}
+
+// ── FILTROS ──────────────────────────────────────────────
+function filtrarOrc(f) {
+  filtroOrc = f;
+  document.querySelectorAll('#filtros-orc .filtro').forEach(el => {
+    el.classList.toggle('active', el.textContent.trim() === (f === 'todos' ? 'Todos' : f));
+  });
+  renderOrc();
+}
+
+function filtrarFest(f) {
+  filtroFest = f;
+  document.querySelectorAll('#filtros-fest .filtro').forEach(el => {
+    el.classList.toggle('active', el.textContent.trim() === (f === 'todos' ? 'Todas' : f));
+  });
+  renderFest();
+}
+
+// ── RENDER ORÇAMENTOS ──────────────────────────────────────────────
+function renderOrc() {
+  // Stats
+  const total = orcamentos.length;
+  const enviados = orcamentos.filter(x => x.status === 'Enviado').length;
+  const fechados = orcamentos.filter(x => x.status === 'Fechado').length;
+  const perdidos = orcamentos.filter(x => x.status === 'Perdido').length;
+  const txConversao = total > 0 ? Math.round((fechados/total)*100) : 0;
+
+  document.getElementById('stats-orc').innerHTML = `
+    <div class="stat"><div class="stat-label">Total</div><div class="stat-val">${total}</div></div>
+    <div class="stat"><div class="stat-label">Enviados</div><div class="stat-val pessego">${enviados}</div></div>
+    <div class="stat"><div class="stat-label">Fechados</div><div class="stat-val verde">${fechados}</div></div>
+    <div class="stat"><div class="stat-label">Conversão</div><div class="stat-val">${txConversao}%</div></div>
+  `;
+
+  // Lista
+  let lista = [...orcamentos];
+  if (filtroOrc !== 'todos') lista = lista.filter(x => x.status === filtroOrc);
+
+  const container = document.getElementById('lista-orc');
+  if (lista.length === 0) {
+    container.innerHTML = `<div class="empty"><div class="empty-icon">📋</div><div class="empty-txt">Nenhum orçamento${filtroOrc !== 'todos' ? ' com este status' : ' ainda'}.<br>Clique em "Novo orçamento" para começar.</div></div>`;
+    return;
+  }
+
+  container.innerHTML = lista.map(o => `
+    <div class="card">
+      <div class="card-top">
+        <div>
+          <div class="card-nome">${o.nome}</div>
+          <div class="card-info">
+            ${o.data ? `<span>📅 ${fmtData(o.data)}</span>` : ''}
+            ${o.pacote ? `<span>📦 ${o.pacote}</span>` : ''}
+          </div>
+          <div class="card-info">
+            ${o.local ? `<span>📍 ${o.local}</span>` : ''}
+            ${o.criancas ? `<span>👧 ${o.criancas} crianças</span>` : ''}
+          </div>
+          ${o.ocasiao ? `<div class="card-info"><span>🎉 ${o.ocasiao}</span></div>` : ''}
+        </div>
+        <div class="card-valor">${fmtValor(o.valor)}</div>
+      </div>
+      <div class="card-bottom">
+        ${badgeOrc(o.status)}
+        <div class="card-acoes">
+          <button class="btn-acao destaque" onclick="gerarProposta('${o.id}')">📄 Proposta</button>
+          <button class="btn-acao verde" onclick="migrarParaFesta('${o.id}')">→ Festa</button>
+          <button class="btn-acao" onclick="abrirModalOrc('${o.id}')">✏️</button>
+          <button class="btn-acao danger" onclick="deletarOrc('${o.id}')">🗑</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── RENDER FESTAS ──────────────────────────────────────────────
+function renderFest() {
+  const hoje = new Date().toISOString().slice(0,10);
+  const proximas = festas.filter(x => x.data >= hoje).length;
+  const realizadas = festas.filter(x => x.data < hoje).length;
+  const faturamento = festas.reduce((a,x) => a + (parseFloat(x.valor)||0), 0);
+  const aReceber = festas.filter(x => x.pgto !== 'Pago').reduce((a,x) => a + (parseFloat(x.valor)||0), 0);
+
+  document.getElementById('stats-fest').innerHTML = `
+    <div class="stat"><div class="stat-label">Total</div><div class="stat-val">${festas.length}</div></div>
+    <div class="stat"><div class="stat-label">Próximas</div><div class="stat-val pessego">${proximas}</div></div>
+    <div class="stat"><div class="stat-label">Faturamento</div><div class="stat-val" style="font-size:1.1rem;">R$${faturamento.toLocaleString('pt-BR',{minimumFractionDigits:0})}</div></div>
+    <div class="stat"><div class="stat-label">A receber</div><div class="stat-val verde" style="font-size:1.1rem;">R$${aReceber.toLocaleString('pt-BR',{minimumFractionDigits:0})}</div></div>
+  `;
+
+  let lista = [...festas].sort((a,b) => (a.data||'') > (b.data||'') ? 1 : -1);
+  if (filtroFest === 'Próximas') lista = lista.filter(x => x.data >= hoje);
+  else if (filtroFest === 'Realizadas') lista = lista.filter(x => x.data < hoje);
+  else if (filtroFest === 'Pgto pendente') lista = lista.filter(x => x.pgto !== 'Pago');
+
+  const container = document.getElementById('lista-fest');
+  if (lista.length === 0) {
+    container.innerHTML = `<div class="empty"><div class="empty-icon">🎉</div><div class="empty-txt">Nenhuma festa aqui ainda.<br>Feche um orçamento ou clique em "Nova festa".</div></div>`;
+    return;
+  }
+
+  container.innerHTML = lista.map(f => `
+    <div class="card">
+      <div class="card-top">
+        <div>
+          <div class="card-nome">${f.nome}</div>
+          <div class="card-info">
+            ${f.data ? `<span>📅 ${fmtData(f.data)}</span>` : ''}
+            ${f.horario ? `<span>⏰ ${fmtHora(f.horario)}</span>` : ''}
+            ${f.pacote ? `<span>📦 ${f.pacote}</span>` : ''}
+          </div>
+          <div class="card-info">
+            ${f.local ? `<span>📍 ${f.local}</span>` : ''}
+            ${f.criancas ? `<span>👧 ${f.criancas}</span>` : ''}
+            ${f.monitoras ? `<span>👩 ${f.monitoras} monitoras</span>` : ''}
+          </div>
+          ${f.ocasiao ? `<div class="card-info"><span>🎉 ${f.ocasiao}</span></div>` : ''}
+          ${f.parceria ? `<div class="card-info"><span>🤝 ${f.parceria}</span></div>` : ''}
+        </div>
+        <div class="card-valor">${fmtValor(f.valor)}</div>
+      </div>
+      <div class="card-bottom">
+        ${badgePgto(f.pgto)}
+        <div class="card-acoes">
+          <button class="btn-acao" onclick="abrirModalFest('${f.id}')">✏️</button>
+          <button class="btn-acao danger" onclick="deletarFest('${f.id}')">🗑</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── INIT ──────────────────────────────────────────────
+
+festas = [
+  {
+    id: 'f1', nome: 'Maira Munayer', data: '2026-03-07', horario: '15:00',
+    local: 'Salão de Festas — Rua Prof. Arduino Bolívar, 91, Santo Antônio, BH',
+    pacote: 'Festa dos Sonhos', criancas: '', valor: '1937',
+    pgto: 'Pago', monitoras: '', parceria: '', ocasiao: '',
+    obs: 'Festa realizada. Sinal pago. Contrato assinado. Pago total.'
+  },
+  {
+    id: 'f2', nome: 'Murilo (divulgação)', data: '2026-04-03', horario: '',
+    local: 'Itabirito', pacote: 'Gratuita / Divulgação', criancas: '', valor: '0',
+    pgto: 'Pago', monitoras: '', parceria: '', ocasiao: '',
+    obs: 'Festa realizada.'
+  },
+  {
+    id: 'f3', nome: 'Alícia (nossa filha)', data: '2026-05-09', horario: '',
+    local: 'BH', pacote: 'Gratuita / Divulgação', criancas: '', valor: '0',
+    pgto: 'Pago', monitoras: '', parceria: '', ocasiao: '',
+    obs: 'Festa realizada.'
+  },
+  {
+    id: 'f4', nome: 'Clara Amorim', data: '2026-06-06', horario: '14:00',
+    local: 'Lá no Lote — Av. Clóvis Salgado, 1485, Bandeirantes, BH',
+    pacote: 'Diversão Essencial', criancas: '', valor: '1101.30',
+    pgto: 'Parcial', monitoras: '', parceria: 'Orabolinhas (10% desconto)', ocasiao: '',
+    obs: 'Contrato assinado. Pgto pendente.'
+  },
+  {
+    id: 'f5', nome: 'Júlia', data: '2026-06-13', horario: '11:30',
+    local: 'Casarão Nova Lima — Rua Ontário, 957, Jardim Canadá, Nova Lima',
+    pacote: 'Festa dos Sonhos', criancas: '30', valor: '2317',
+    pgto: 'Parcial', monitoras: '2', parceria: '', ocasiao: '',
+    obs: '6 horas de festa. Pgto pendente.'
+  },
+  {
+    id: 'f6', nome: 'Bruna Silveira', data: '2026-06-27', horario: '15:00',
+    local: 'Quintal pra Festa Buritis — Rua Soter Ramos Couto, 62, Buritis, BH',
+    pacote: 'Diversão Essencial', criancas: '', valor: '953.30',
+    pgto: 'Parcial', monitoras: '', parceria: 'Orabolinhas (10% desconto)', ocasiao: '',
+    obs: 'Sinal pago. Contrato assinado. Pgto pendente.'
+  }
+];
+save(KEYS.fest, festas);
+renderFest();
+
+renderOrc();
+renderFest();
+</script>
+</body>
+</html>
